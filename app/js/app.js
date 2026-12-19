@@ -162,12 +162,22 @@
     var found = findInstalled(app);
     if (found) ids.push(found);
     for (var i = 0; i < app.ids.length; i++) if (ids.indexOf(app.ids[i]) === -1) ids.push(app.ids[i]);
-    if (!ids.length) { flash(app.name + " is not installed"); return; }
+    if (!ids.length && !app.url) { flash(app.name + " is not installed"); return; }
 
+    var pressed = lastInput;
     flash("Opening " + app.name + "…");
     (function tryId(k) {
-      if (k >= ids.length) { flash("Could not open " + app.name); return; }
-      launchOne(ids[k], function () {}, function () { tryId(k + 1); });
+      if (k >= ids.length) {
+        if (app.url) { location.href = app.url; return; }   // app not installed: open the web version
+        flash("Could not open " + app.name);
+        return;
+      }
+      launchOne(ids[k], function () {
+        // still on this screen 5 seconds later with no button pressed: the app did not open
+        if (app.url) setTimeout(function () {
+          if (!document.hidden && lastInput === pressed) location.href = app.url;
+        }, 5000);
+      }, function () { tryId(k + 1); });
     })(0);
   }
 

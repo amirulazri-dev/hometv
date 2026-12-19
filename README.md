@@ -4,7 +4,7 @@ A clean home screen for a Samsung Tizen TV (tested target: UA43AU7002, Tizen 6),
 
 - Big clock, greeting, date and Hijri date
 - Waktu solat for Senawang (JAKIM zone NGS03) with countdown to the next prayer
-- Large app cards: Netflix, YouTube, Prime Video, Apple TV, Spotify, Durioo+, Gallery
+- Large app cards: Netflix, YouTube, Jellyfin, Prime Video, Apple TV, Spotify, Durioo+, Gallery
 
 ## Install on the TV
 
