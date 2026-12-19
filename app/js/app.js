@@ -1,5 +1,5 @@
 (function () {
-  var VERSION = "2.0.1";
+  var VERSION = "2.0.2";
   var hasTizen = typeof tizen !== "undefined";
   var DAYS = ["SUNDAY","MONDAY","TUESDAY","WEDNESDAY","THURSDAY","FRIDAY","SATURDAY"];
   var MONTHS = ["JANUARY","FEBRUARY","MARCH","APRIL","MAY","JUNE","JULY","AUGUST",
@@ -160,11 +160,30 @@
   var webTimer = null;
 
   // Open the web version of an app (CONFIG "url") on this screen
+  // Checks that the server answers first, so a problem is explained instead of looking stuck
   function openWeb(app) {
+    var host = app.url.split("/")[2];
+    var done = false;
     clearTimeout(webTimer);
-    webTimer = null;
-    flash("Opening " + app.name + "…");
-    location.href = app.url;
+    flash("Connecting to " + host + "…", 9000);
+
+    function unreachable() {
+      if (done) return;
+      done = true; webTimer = null;
+      flash("A: This TV cannot reach " + host + ". Is the server on and on the same network?", 20000);
+    }
+    webTimer = setTimeout(unreachable, 8000);
+    fetch(app.url, { mode: "no-cors", cache: "no-store" }).then(function () {
+      if (done) return;
+      done = true;
+      clearTimeout(webTimer);
+      flash(app.name + " found, opening…", 12000);
+      webTimer = setTimeout(function () {
+        webTimer = null;
+        flash("B: " + host + " answers, but the TV did not open the page", 20000);
+      }, 12000);
+      location.href = app.url;
+    }, function () { clearTimeout(webTimer); unreachable(); });
   }
 
   function launch(app) {
@@ -191,13 +210,13 @@
   }
 
   var flashTimer = null;
-  function flash(msg) {
+  function flash(msg, ms) {
     var f = document.getElementById("flash");
     if (!f) { f = document.createElement("div"); f.id = "flash"; document.body.appendChild(f); }
     f.textContent = msg;
     f.className = "show";
     clearTimeout(flashTimer);
-    flashTimer = setTimeout(function () { f.className = ""; }, 2500);
+    flashTimer = setTimeout(function () { f.className = ""; }, ms || 2500);
   }
 
   /* ---------- focus & remote ---------- */
